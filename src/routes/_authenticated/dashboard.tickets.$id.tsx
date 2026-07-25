@@ -33,8 +33,9 @@ function TicketDetail() {
     load();
   }, [id]);
 
-  const updateField = async (field: string, value: string) => {
-    const { error } = await supabase.from("tickets").update({ [field]: value }).eq("id", id);
+  const updateField = async (field: "status" | "priority" | "assigned_to", value: string) => {
+    const patch: Record<string, string> = { [field]: value };
+    const { error } = await supabase.from("tickets").update(patch as any).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(`${field.replace("_", " ")} updated.`);
     load();
