@@ -9,34 +9,37 @@ export type Profile = {
   role: "agent" | "admin";
 };
 
+/** Ensures the signed-in user has their own profile row (role forced to 'agent' by RLS). */
+export async function ensureOwnProfile(): Promise<Profile | null> {
+  const { data } = await supabase.auth.getUser();
+  const u = data.user;
+  if (!u) return null;
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", u.id)
+    .maybeSingle();
+  if (existing) return existing as Profile;
+  const { data: created } = await supabase
+    .from("profiles")
+    .insert({
+      id: u.id,
+      email: u.email ?? null,
+      full_name:
+        (u.user_metadata?.full_name as string | undefined) ??
+        u.email?.split("@")[0] ??
+        null,
+      role: "agent",
+    })
+    .select("*")
+    .maybeSingle();
+  return (created as Profile | null) ?? null;
+}
+
 export function useSession() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const loadProfile = async (u: User) => {
-    const { data: p } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", u.id)
-      .maybeSingle();
-    if (p) return p as Profile;
-    // First sign-in: create the caller's own profile row (role is forced to 'agent' by RLS).
-    const { data: created } = await supabase
-      .from("profiles")
-      .insert({
-        id: u.id,
-        email: u.email ?? null,
-        full_name:
-          (u.user_metadata?.full_name as string | undefined) ??
-          u.email?.split("@")[0] ??
-          null,
-        role: "agent",
-      })
-      .select("*")
-      .maybeSingle();
-    return (created as Profile | null) ?? null;
-  };
 
   useEffect(() => {
     let mounted = true;
@@ -44,14 +47,14 @@ export function useSession() {
       if (!mounted) return;
       setUser(data.user);
       if (data.user) {
-        setProfile(await loadProfile(data.user));
+        setProfile(await ensureOwnProfile());
       }
       setLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange(async (_e, session) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        setProfile(await loadProfile(session.user));
+        setProfile(await ensureOwnProfile());
       } else {
         setProfile(null);
       }
