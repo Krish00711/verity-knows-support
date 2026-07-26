@@ -9,6 +9,33 @@ export type Profile = {
   role: "agent" | "admin";
 };
 
+/** Ensures the signed-in user has their own profile row (role forced to 'agent' by RLS). */
+export async function ensureOwnProfile(): Promise<Profile | null> {
+  const { data } = await supabase.auth.getUser();
+  const u = data.user;
+  if (!u) return null;
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", u.id)
+    .maybeSingle();
+  if (existing) return existing as Profile;
+  const { data: created } = await supabase
+    .from("profiles")
+    .insert({
+      id: u.id,
+      email: u.email ?? null,
+      full_name:
+        (u.user_metadata?.full_name as string | undefined) ??
+        u.email?.split("@")[0] ??
+        null,
+      role: "agent",
+    })
+    .select("*")
+    .maybeSingle();
+  return (created as Profile | null) ?? null;
+}
+
 export function useSession() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -20,24 +47,14 @@ export function useSession() {
       if (!mounted) return;
       setUser(data.user);
       if (data.user) {
-        const { data: p } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", data.user.id)
-          .maybeSingle();
-        setProfile(p as Profile | null);
+        setProfile(await ensureOwnProfile());
       }
       setLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange(async (_e, session) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        const { data: p } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", session.user.id)
-          .maybeSingle();
-        setProfile(p as Profile | null);
+        setProfile(await ensureOwnProfile());
       } else {
         setProfile(null);
       }

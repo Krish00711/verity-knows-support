@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { ensureOwnProfile } from "@/lib/auth-hooks";
 import { Logo } from "@/components/verity/logo";
 import { toast } from "sonner";
 
@@ -50,6 +51,8 @@ function LoginPage() {
       return;
     }
     toast.success("Welcome back.");
+    // Staff access is granted by having a profile row; make sure it exists before entering.
+    await ensureOwnProfile();
     navigate({ to: "/dashboard" });
   };
 

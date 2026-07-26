@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { createSupportTicket, lookupCustomerTickets } from "@/lib/support.functions";
 import { Logo } from "@/components/verity/logo";
 import { PulseDot } from "@/components/verity/pulse-dot";
 import { MessageItem, TicketCreatedCard, TypingIndicator, type MessageRow } from "@/components/verity/message";
@@ -89,49 +89,34 @@ function ChatPage() {
       toast.error("Please enter your name and email.");
       return;
     }
-    const { data, error } = await supabase
-      .from("tickets")
-      .insert({
-        customer_name: customerName,
-        customer_email: customerEmail,
-        subject: pendingTicket.subject,
-        category: categorize(pendingTicket.content),
-        status: "open",
-        priority: "medium",
-      })
-      .select()
-      .single();
-    if (error || !data) {
+    let created: { id: string };
+    try {
+      created = await createSupportTicket({
+        data: {
+          customer_name: customerName.trim(),
+          customer_email: customerEmail.trim(),
+          subject: pendingTicket.subject,
+          content: pendingTicket.content,
+          category: categorize(pendingTicket.content),
+        },
+      });
+    } catch {
       toast.error("Failed to create ticket.");
       return;
     }
-    await supabase.from("messages").insert([
-      {
-        ticket_id: data.id,
-        sender_type: "customer",
-        sender_name: customerName,
-        content: pendingTicket.content,
-      },
-      {
-        ticket_id: data.id,
-        sender_type: "bot",
-        sender_name: "Verity AI",
-        content: "Ticket created. An agent will follow up shortly.",
-      },
-    ]);
-    setMessages((prev) => [...prev, { kind: "ticket", ticketId: shortId(data.id) }]);
+    setMessages((prev) => [...prev, { kind: "ticket", ticketId: shortId(created.id) }]);
     setPendingTicket(null);
-    toast.success(`Ticket ${shortId(data.id)} created.`);
+    toast.success(`Ticket ${shortId(created.id)} created.`);
   };
 
   const loadPast = async () => {
     if (!emailQuery.trim()) return;
-    const { data } = await supabase
-      .from("tickets")
-      .select("*")
-      .eq("customer_email", emailQuery.trim())
-      .order("created_at", { ascending: false });
-    setPastTickets(data ?? []);
+    try {
+      const data = await lookupCustomerTickets({ data: { email: emailQuery.trim() } });
+      setPastTickets(data ?? []);
+    } catch {
+      setPastTickets([]);
+    }
   };
 
   return (

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { lookupCustomerTickets, lookupTicketMessages } from "@/lib/support.functions";
 import { Logo } from "@/components/verity/logo";
 import { StatusBadge, CategoryChip } from "@/components/verity/status-badge";
 import { MessageItem, type MessageRow } from "@/components/verity/message";
@@ -27,13 +27,14 @@ function TrackPage() {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
-    const { data } = await supabase
-      .from("tickets")
-      .select("*")
-      .eq("customer_email", email.trim())
-      .order("created_at", { ascending: false });
-    setTickets(data ?? []);
-    setLoading(false);
+    try {
+      const data = await lookupCustomerTickets({ data: { email: email.trim() } });
+      setTickets(data ?? []);
+    } catch {
+      setTickets([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const toggle = async (id: string) => {
@@ -41,12 +42,12 @@ function TrackPage() {
       setExpanded((s) => ({ ...s, [id]: null }));
       return;
     }
-    const { data } = await supabase
-      .from("messages")
-      .select("*")
-      .eq("ticket_id", id)
-      .order("created_at", { ascending: true });
-    setExpanded((s) => ({ ...s, [id]: (data ?? []) as MessageRow[] }));
+    try {
+      const data = await lookupTicketMessages({ data: { ticketId: id, email: email.trim() } });
+      setExpanded((s) => ({ ...s, [id]: (data ?? []) as MessageRow[] }));
+    } catch {
+      setExpanded((s) => ({ ...s, [id]: [] }));
+    }
   };
 
   return (
