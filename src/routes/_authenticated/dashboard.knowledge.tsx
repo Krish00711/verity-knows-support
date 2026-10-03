@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { relativeTime } from "@/lib/format";
+import { getKnowledgeArticles, uploadKnowledge, deleteKnowledge } from "@/lib/api";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard/knowledge")({
@@ -16,11 +16,12 @@ function KnowledgePage() {
   const [type, setType] = useState("faq");
 
   const load = async () => {
-    const { data } = await supabase
-      .from("knowledge_articles")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setArticles(data ?? []);
+    try {
+      const data = await getKnowledgeArticles();
+      setArticles(data);
+    } catch {
+      setArticles([]);
+    }
   };
   useEffect(() => { load(); }, []);
 
@@ -29,19 +30,14 @@ function KnowledgePage() {
 
   const upload = async () => {
     if (!title.trim()) return toast.error("Please enter a title.");
-    const { data, error } = await supabase
-      .from("knowledge_articles")
-      .insert({ title, source_type: type, status: "processing", content: "" })
-      .select()
-      .single();
-    if (error || !data) return toast.error("Failed to upload.");
-    toast.success("Uploaded. Indexing…");
-    setTitle(""); setUploadOpen(false); load();
-    setTimeout(async () => {
-      await supabase.from("knowledge_articles").update({ status: "indexed" }).eq("id", data.id);
-      load();
-      toast.success(`"${data.title}" indexed.`);
-    }, 2000);
+    try {
+      toast.success("Uploading & Indexing...");
+      await uploadKnowledge({ title, source_type: type, content: "" });
+      toast.success("Indexed successfully.");
+      setTitle(""); setUploadOpen(false); load();
+    } catch {
+      toast.error("Failed to upload.");
+    }
   };
 
   return (
@@ -100,7 +96,7 @@ function KnowledgePage() {
                   <button
                     className="text-[#8A8A9A] hover:text-[#EF4444]"
                     onClick={async () => {
-                      await supabase.from("knowledge_articles").delete().eq("id", a.id);
+                      await deleteKnowledge(a.id);
                       toast.success("Deleted.");
                       load();
                     }}

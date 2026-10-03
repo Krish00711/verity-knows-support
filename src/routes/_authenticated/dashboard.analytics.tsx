@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { getAnalytics, type Analytics } from "@/lib/api";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, BarChart, Bar, CartesianGrid,
@@ -13,15 +13,17 @@ export const Route = createFileRoute("/_authenticated/dashboard/analytics")({
 
 function AnalyticsPage() {
   const [range, setRange] = useState<"7" | "30" | "90">("7");
-  const [counts, setCounts] = useState({ total: 0, resolved: 0 });
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<Analytics | null>(null);
 
   useEffect(() => {
     (async () => {
-      const [{ count: total }, { count: resolved }] = await Promise.all([
-        supabase.from("tickets").select("*", { count: "exact", head: true }),
-        supabase.from("tickets").select("*", { count: "exact", head: true }).eq("status", "resolved"),
-      ]);
-      setCounts({ total: total ?? 0, resolved: resolved ?? 0 });
+      try {
+        const stats = await getAnalytics();
+        setData(stats);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
@@ -37,20 +39,16 @@ function AnalyticsPage() {
     };
   });
 
-  const catData = [
-    { name: "Technical", value: 42, color: "#E8B84B" },
-    { name: "Billing", value: 28, color: "#60A5FA" },
-    { name: "Account", value: 18, color: "#3ECF8E" },
-    { name: "General", value: 12, color: "#A78BFA" },
-  ];
+  const catData = data ? Object.entries(data.tickets_by_category).map(([name, value], i) => ({
+    name: name.charAt(0).toUpperCase() + name.slice(1),
+    value, 
+    color: ["#E8B84B", "#60A5FA", "#3ECF8E", "#A78BFA", "#F87171"][i % 5]
+  })) : [];
 
-  const topics = [
-    { name: "Password reset", count: 34 },
-    { name: "Refund request", count: 27 },
-    { name: "API timeout", count: 21 },
-    { name: "SSO setup", count: 14 },
-    { name: "Data export", count: 9 },
-  ];
+  const topics = data ? Object.entries(data.tickets_by_status).map(([name, count]) => ({
+    name: name.charAt(0).toUpperCase() + name.slice(1), 
+    count 
+  })) : [];
 
   const agents = [
     { name: "Priya S.", resolved: 47, close: "3.2h", rating: "4.9" },
@@ -76,11 +74,15 @@ function AnalyticsPage() {
         </div>
       </div>
 
+      {loading ? (
+        <div className="h-40 flex items-center justify-center text-[#8A8A9A]">Loading analytics...</div>
+      ) : (
+        <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KPI label="Total Tickets" value={String(counts.total)} />
-        <KPI label="Resolved" value={String(counts.resolved)} />
-        <KPI label="Avg Resolution" value="4.2h" />
-        <KPI label="AI Resolution Rate" value="68%" />
+        <KPI label="Total Tickets" value={String(data?.total_tickets || 0)} />
+        <KPI label="Open / Unresolved" value={String(data?.open_tickets || 0)} />
+        <KPI label="In Progress" value={String(data?.in_progress || 0)} />
+        <KPI label="Resolved Today" value={String(data?.resolved_today || 0)} />
       </div>
 
       <div className="grid lg:grid-cols-5 gap-4">
@@ -165,6 +167,8 @@ function AnalyticsPage() {
           </table>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

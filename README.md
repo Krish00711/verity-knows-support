@@ -1,29 +1,99 @@
-# Welcome to your Lovable project
+# Verity — Support that actually knows.
 
-This project was built with [Lovable](https://lovable.dev).
+## Overview
+Verity is a production-grade AI customer support platform designed to autonomously resolve frequent IT and billing queries by using an advanced Retrieval-Augmented Generation (RAG) system. It directly taps into a custom knowledge base allowing customers to receive factual, instant assistance continuously.
 
-## Build with Lovable
+When issues are unresolvable or require human escalation, the platform intelligently converts the dialogue into a streamlined support ticket populated with full contextual details.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Tech Stack
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| **Frontend** | React, TypeScript, Tailwind | Modern, cinematic user interface |
+| **Backend** | FastAPI, Python | High-performance API orchestration |
+| **Database** | Supabase, PostgreSQL | Persistent data plane (tickets, logs) |
+| **Vector Engine** | Chroma DB, LangChain | Local, persisted semantic retrieval |
+| **LLM Provider**| Mistral AI | Intelligent contextual responses |
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Architecture
+Verity embraces a 3-tier structure enhanced by a unified AI intelligence plane:
+1. The **React SPA** dictates the visual flow of the chat application and analytical dashboard.
+2. The **FastAPI Backend** brokers connections between our structured data (`tickets`, `knowledge_articles`) via **Supabase**.
+3. **LangChain** builds an evaluation heuristic that pulls data chunks from a local runtime **Chroma** embedding store.
 
-## Development
+## Getting Started
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### Prerequisites
+- Node.js 20+
+- Python 3.11+
+- Supabase account
+- Mistral AI API key
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+### Local Development
+
+1. **Start the backend:**
+   ```bash
+   cd backend
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   uvicorn main:app --reload --port 8000
+   ```
+
+2. **Start the frontend:**
+   ```bash
+   cd ..
+   npm install
+   npm run dev
+   ```
+
+### Docker Deployment
+1. Ensure Docker and Docker Compose are installed.
+2. Create and populate `.env.docker` if necessary with real keys.
+3. Bring everything up seamlessly:
+   ```bash
+   docker-compose up --build -d
+   ```
+4. Access the web interface at `http://localhost:80`.
+
+## Environment Variables
+| Key | Context | Description |
+| --- | --- | --- |
+| `SUPABASE_URL` | Backend | Project URL for DB persistence |
+| `SUPABASE_SERVICE_ROLE_KEY` | Backend | Service key for total DB access |
+| `VITE_SUPABASE_URL` | Frontend | Public Supabase endpoint |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Frontend | Public anonymous Supabase key |
+| `MISTRAL_API_KEY` | Backend | Mistral API platform key |
+| `FRONTEND_URL` | Config | Target for CORS allow-listing |
+| `CHROMA_PERSIST_DIR` | Config | Target store directory (`./chroma_store`) |
+
+## API Reference
+- `POST /api/chat`: Returns streamed AI conversational feedback.
+- `GET /api/tickets`: Returns array of unresponded technical inquiries.
+- `GET /api/tickets/{ticket_id}`: Look up granular ticket histories.
+- `POST /api/tickets`: Manual submission endpoint for ticket objects.
+- `GET /api/knowledge`: Exposes array of platform SOP articles.
+- `POST /api/knowledge`: Ingests JSON/Text into vector store.
+- `DELETE /api/knowledge/{article_id}`: Drops vectors securely.
+- `GET /api/analytics`: Accumulates and normalizes ticket volume statistics.
+
+## Project Structure
+```tree
+/
+├── backend/
+│   ├── api/          # Route handlers mapping requests to Service Layer
+│   ├── services/     # RAG, LLM generation, Ticket instantiation Logic
+│   ├── config.py     # Central Pydantic Config Management
+│   ├── database.py   # Connection Pooling mechanisms
+│   ├── models.py     # Validation Pydantic Models for Schema
+│   └── main.py       # FastAPI Bootstrapper
+├── src/
+│   ├── components/   # Pure Tailwind layout items
+│   ├── lib/          # API Hooks & Utility scripts
+│   ├── routes/       # Auth-guarded component pages
+│   └── index.css     # CSS Styling Config
+├── docker-compose.yml
+└── Dockerfile
 ```
 
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## Screenshots
+Screenshots coming soon!

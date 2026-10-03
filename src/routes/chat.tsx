@@ -5,7 +5,8 @@ import { Logo } from "@/components/verity/logo";
 import { PulseDot } from "@/components/verity/pulse-dot";
 import { MessageItem, TicketCreatedCard, TypingIndicator, type MessageRow } from "@/components/verity/message";
 import { StatusBadge } from "@/components/verity/status-badge";
-import { generateReply, categorize, SUGGESTIONS } from "@/lib/mock-bot";
+import { SUGGESTIONS } from "@/lib/mock-bot";
+import { sendChatMessage } from "@/lib/api";
 import { shortId } from "@/lib/format";
 import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
@@ -60,27 +61,66 @@ function ChatPage() {
     setMessages((prev) => [...prev, { kind: "typing" }]);
     await new Promise((r) => setTimeout(r, 1200));
 
-    const outcome = generateReply(text);
-    setMessages((prev) => {
-      const clean = prev.filter((p) => p.kind !== "typing");
-      return [
-        ...clean,
-        {
-          kind: "msg",
-          m: {
-            id: crypto.randomUUID(),
-            sender_type: "bot",
-            sender_name: "Verity AI",
-            content: outcome.content,
-            created_at: new Date().toISOString(),
-          },
-        },
-      ];
-    });
+    try {
+      const history = messages
+        .filter((p) => p.kind === "msg")
+        .map((p) => {
+          const row = (p as any).m;
+          return {
+            role: row.sender_type === "customer" ? "user" : "assistant",
+            content: row.content,
+          };
+        });
 
-    if (outcome.type === "escalate") {
-      setPendingTicket({ subject: text.slice(0, 80), content: text });
+      const res = await sendChatMessage({
+        message: text,
+        customer_name: customerName || "Test User",
+        customer_email: customerEmail || emailQuery || "test@example.com",
+        conversation_history: history,
+      });
+
+      setMessages((prev) => {
+        const clean = prev.filter((p) => p.kind !== "typing");
+        return [
+          ...clean,
+          {
+            kind: "msg",
+            m: {
+              id: crypto.randomUUID(),
+              sender_type: "bot",
+              sender_name: "Verity AI",
+              content: res.answer,
+              created_at: new Date().toISOString(),
+            },
+          },
+        ];
+      });
+
+      if (res.ticket_created && res.ticket_id) {
+        setMessages((prev) => [
+          ...prev,
+          { kind: "ticket", ticketId: res.ticket_id! }
+        ]);
+      }
+    } catch (e) {
+      setMessages((prev) => {
+        const clean = prev.filter((p) => p.kind !== "typing");
+        return [
+          ...clean,
+          {
+            kind: "msg",
+            m: {
+              id: crypto.randomUUID(),
+              sender_type: "bot",
+              sender_name: "Verity AI",
+              content: "Sorry, I'm having trouble connecting. Please try again.",
+              created_at: new Date().toISOString(),
+            },
+          },
+        ];
+      });
     }
+
     setPending(false);
   };
 
@@ -97,7 +137,7 @@ function ChatPage() {
           customer_email: customerEmail.trim(),
           subject: pendingTicket.subject,
           content: pendingTicket.content,
-          category: categorize(pendingTicket.content),
+          category: 'technical',
         },
       });
     } catch {
