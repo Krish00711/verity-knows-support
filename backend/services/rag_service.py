@@ -326,7 +326,7 @@ class RAGService:
             key=lambda item: (-item["rrf_score"], item["chunk_id"]),
         )
         rerank_started = perf_counter()
-        reranked = self._rerank(query, merged)
+        reranked = merged[: settings.RAG_RERANK_CANDIDATES]
         rerank_latency_ms = (perf_counter() - rerank_started) * 1000
         self.last_retrieval_metrics = {
             "semantic_candidates": len(semantic),
