@@ -52,13 +52,13 @@ function Landing() {
             actually <span className="text-[#E8B84B] italic">knows</span>.
           </h1>
           <p className="mt-8 text-lg text-[#8A8A9A] max-w-2xl mx-auto leading-relaxed">
-            RAG-powered AI resolves queries instantly.
+            AI-powered customer support grounded in your knowledge base.
             <br />
-            When it can't, it creates a ticket — automatically.
+            Human escalation when it matters most.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/chat"
+              to="/select-company"
               className="bg-[#E8B84B] hover:bg-[#F0C660] text-[#09090E] font-medium px-5 py-2.5 rounded-md transition-colors"
             >
               Start a Conversation →
@@ -72,9 +72,9 @@ function Landing() {
           </div>
           <div className="mt-14 flex flex-wrap items-center justify-center gap-3">
             {[
-              "< 3s response time",
-              "24/7 availability",
-              "70% auto-resolved",
+              "Knowledge-grounded support",
+              "Automatic escalation",
+              "Human-in-the-loop ticketing",
             ].map((s) => (
               <span
                 key={s}

@@ -10,7 +10,8 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     customer_name: str
-    customer_email: str
+    customer_email: Optional[str] = None
+    company_id: Optional[str] = None
     conversation_history: list[ChatMessage] = []
 
 
@@ -20,6 +21,7 @@ class ChatResponse(BaseModel):
     ticket_id: Optional[str] = None
     sources_used: int = 0
     confidence: float = 1.0
+    needs_escalation: bool = False
 
 
 class FeedbackRequest(BaseModel):

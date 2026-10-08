@@ -1,3 +1,10 @@
+export interface Company {
+  id: string
+  name: string
+  slug: string
+  description?: string
+}
+
 export interface Ticket {
   id: string
   customer_name: string
@@ -7,6 +14,7 @@ export interface Ticket {
   status: string
   priority: string
   assigned_to: string | null
+  company_id?: string | null
   created_at: string
   updated_at: string
 }
@@ -42,6 +50,7 @@ export interface Analytics {
   tickets_by_status: Record<string, number>
   tickets_by_priority: Record<string, number>
   recent_tickets: Ticket[]
+  tickets_over_time: { date: string; total: number; resolved: number }[]
 }
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'
@@ -50,7 +59,8 @@ const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'
 export async function sendChatMessage(payload: {
   message: string
   customer_name: string
-  customer_email: string
+  customer_email?: string
+  company_id?: string
   conversation_history: Array<{
     role: string
     content: string
@@ -61,6 +71,7 @@ export async function sendChatMessage(payload: {
   ticket_id: string | null
   sources_used: number
   confidence: number
+  needs_escalation: boolean
 }> {
   const res = await fetch(`${BASE_URL}/api/chat`, {
     method: 'POST',
@@ -116,6 +127,7 @@ export async function createTicket(data: {
   category?: string
   priority?: string
   initial_message?: string
+  company_id?: string
 }): Promise<Ticket> {
   const res = await fetch(`${BASE_URL}/api/tickets`, {
     method: 'POST',
@@ -180,6 +192,34 @@ export async function uploadKnowledge(data: {
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }
+export async function uploadKnowledgeFile(data: {
+  file: File
+  title: string
+  source_type: string
+}): Promise<KnowledgeArticle> {
+  const formData = new FormData()
+  formData.append("file", data.file)
+  formData.append("title", data.title)
+  formData.append("source_type", data.source_type)
+
+  const res = await fetch(`${BASE_URL}/api/knowledge/upload-file`, {
+    method: "POST",
+    body: formData,
+  })
+
+  if (!res.ok) {
+    let message = `API error: ${res.statusText}`
+
+    try {
+      const error = await res.json()
+      if (error.detail) message = error.detail
+    } catch {}
+
+    throw new Error(message)
+  }
+
+  return res.json()
+}
 
 export async function deleteKnowledge(id: string): Promise<void> {
   const res = await fetch(`${BASE_URL}/api/knowledge/${id}`, {
@@ -191,6 +231,13 @@ export async function deleteKnowledge(id: string): Promise<void> {
 // --- Analytics ---
 export async function getAnalytics(): Promise<Analytics> {
   const res = await fetch(`${BASE_URL}/api/analytics`)
+  if (!res.ok) throw new Error(`API error: ${res.statusText}`)
+  return res.json()
+}
+
+// --- Companies ---
+export async function getCompanies(): Promise<Company[]> {
+  const res = await fetch(`${BASE_URL}/api/companies`)
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }

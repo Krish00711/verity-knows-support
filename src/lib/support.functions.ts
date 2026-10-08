@@ -17,36 +17,28 @@ const TICKET_COLUMNS = "id, subject, status, priority, category, created_at, upd
 export const createSupportTicket = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: ticket, error } = await supabaseAdmin
-      .from("tickets")
-      .insert({
+    const backendUrl =
+      process.env.VITE_BACKEND_URL || "http://backend:8000";
+
+    const response = await fetch(`${backendUrl}/api/tickets`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
         customer_name: data.customer_name,
         customer_email: data.customer_email,
         subject: data.subject,
         category: data.category,
-        status: "open",
-        priority: "medium",
-      })
-      .select("id")
-      .single();
-    if (error || !ticket) throw new Error("Unable to create ticket");
+        initial_message: data.content,
+      }),
+    });
 
-    const { error: msgError } = await supabaseAdmin.from("messages").insert([
-      {
-        ticket_id: ticket.id,
-        sender_type: "customer",
-        sender_name: data.customer_name,
-        content: data.content,
-      },
-      {
-        ticket_id: ticket.id,
-        sender_type: "bot",
-        sender_name: "Verity AI",
-        content: "Ticket created. An agent will follow up shortly.",
-      },
-    ]);
-    if (msgError) throw new Error("Unable to create ticket");
+    if (!response.ok) {
+      throw new Error(`Unable to create ticket: ${response.status}`);
+    }
+
+    const ticket = await response.json();
 
     return { id: ticket.id as string };
   });

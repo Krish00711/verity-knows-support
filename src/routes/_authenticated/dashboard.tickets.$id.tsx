@@ -19,6 +19,8 @@ function TicketDetail() {
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
+  const [copilotData, setCopilotData] = useState<any | null>(null);
+  const [loadingCopilot, setLoadingCopilot] = useState(false);
 
   const load = async () => {
     const [{ data: t }, { data: m }] = await Promise.all([
@@ -60,6 +62,25 @@ function TicketDetail() {
   const assignToMe = async () => {
     if (!profile) return;
     await updateField("assigned_to", profile.id);
+  };
+
+  const runCopilot = async () => {
+    setLoadingCopilot(true);
+    try {
+      const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+      const res = await fetch(`${BASE_URL}/api/tickets/${id}/copilot`);
+      if (res.ok) {
+        const data = await res.json();
+        setCopilotData(data);
+        if (data.suggested_response) setReply(data.suggested_response);
+      } else {
+        toast.error("Copilot analysis failed.");
+      }
+    } catch {
+      toast.error("Network error reaching Copilot.");
+    } finally {
+      setLoadingCopilot(false);
+    }
   };
 
   if (!ticket)
@@ -135,6 +156,42 @@ function TicketDetail() {
               <li>{relativeTime(ticket.created_at)} — Ticket created by Verity AI</li>
               <li>{relativeTime(ticket.updated_at)} — Last update</li>
             </ul>
+          </div>
+          <div className="border-t border-[#2A2A38] pt-4">
+            <button
+              onClick={runCopilot}
+              disabled={loadingCopilot}
+              className="w-full bg-[#E8B84B]/10 hover:bg-[#E8B84B]/20 text-[#E8B84B] border border-[#E8B84B]/30 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+            >
+              {loadingCopilot ? "Analyzing…" : "✨ Run AI Copilot"}
+            </button>
+            {copilotData && (
+              <div className="mt-3 space-y-3">
+                <div className="p-3 bg-[#1C1C27] rounded text-xs border border-[#2A2A38]">
+                  <p className="text-[10px] uppercase text-[#E8B84B] mb-1">AI Summary</p>
+                  <p className="text-[#F0EFE9] leading-relaxed">{copilotData.summary}</p>
+                  {copilotData.intent && (
+                    <p className="mt-1 text-[#8A8A9A] italic">Intent: {copilotData.intent}</p>
+                  )}
+                </div>
+                {copilotData.suggested_response && (
+                  <div className="p-3 bg-[#1C1C27] rounded text-xs border border-[#2A2A38]">
+                    <p className="text-[10px] uppercase text-[#E8B84B] mb-1">
+                      AI Draft — review before sending
+                    </p>
+                    <p className="text-[#8A8A9A] mb-2 italic">
+                      This is a draft. Edit and click Send Reply to send.
+                    </p>
+                    <button
+                      onClick={() => setReply(copilotData.suggested_response)}
+                      className="text-[10px] text-[#E8B84B] hover:text-[#F0C660] border border-[#E8B84B]/30 px-2 py-0.5 rounded"
+                    >
+                      Use this draft ↓
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </aside>
 

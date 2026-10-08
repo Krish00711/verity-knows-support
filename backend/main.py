@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from config import settings
-from api import chat, tickets, knowledge, analytics
+from api import chat, tickets, knowledge, analytics, companies
 
 
 @asynccontextmanager
@@ -43,6 +43,7 @@ app.include_router(chat.router,      prefix="/api", tags=["Chat"])
 app.include_router(tickets.router,   prefix="/api", tags=["Tickets"])
 app.include_router(knowledge.router, prefix="/api", tags=["Knowledge"])
 app.include_router(analytics.router, prefix="/api", tags=["Analytics"])
+app.include_router(companies.router, prefix="/api", tags=["Companies"])
 
 
 @app.get("/")
@@ -60,3 +61,8 @@ async def health():
         "status": "healthy",
         "service": "Verity Backend"
     }
+
+
+@app.get("/api/health")
+async def api_health():
+    return await health()

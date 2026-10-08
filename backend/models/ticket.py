@@ -10,6 +10,7 @@ class TicketCreate(BaseModel):
     category: str = "general"
     priority: str = "medium"
     initial_message: Optional[str] = None
+    company_id: Optional[str] = None
 
 
 class TicketUpdate(BaseModel):
@@ -27,5 +28,6 @@ class TicketResponse(BaseModel):
     status: str
     priority: str
     assigned_to: Optional[str]
+    company_id: Optional[str]
     created_at: datetime
     updated_at: datetime

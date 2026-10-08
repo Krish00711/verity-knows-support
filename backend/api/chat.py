@@ -4,59 +4,43 @@ from services.ticket_service import TicketService
 
 router = APIRouter()
 
+
 @router.post("/chat", response_model=ChatResponse)
 def handle_chat(req: Request, chat_req: ChatRequest):
     rag_service = req.app.state.rag_service
-    llm_service = req.app.state.llm_service
-    
-    retrieved_docs = rag_service.retrieve(chat_req.message)
-    context = rag_service.format_context(retrieved_docs)
-    
-    result = llm_service.generate_response(
-        user_message=chat_req.message,
-        context=context,
-        conversation_history=[msg.model_dump() for msg in chat_req.conversation_history]
+
+    from agents.tool_registry import ToolRegistry
+    from agents.support_agent import SupportAgent
+
+    registry = ToolRegistry(rag_service)
+    agent = SupportAgent(registry)
+
+    history_dicts = [msg.model_dump() for msg in chat_req.conversation_history]
+    result = agent.process_message(
+        chat_req.message,
+        history_dicts,
+        company_id=chat_req.company_id,
     )
-    
-    ticket_created = False
-    ticket_id = None
-    
-    if result.get("needs_escalation"):
-        classified_category = llm_service.classify_category(chat_req.message)
-        subject_trunc = chat_req.message[:60] + ("..." if len(chat_req.message) > 60 else "")
-        ticket = TicketService.create_ticket(
-            customer_name=chat_req.customer_name,
-            customer_email=chat_req.customer_email,
-            subject=subject_trunc,
-            category=classified_category,
-            initial_message=chat_req.message
-        )
-        ticket_id = ticket["id"]
-        TicketService.add_message(
-            ticket_id=ticket_id,
-            sender_type="bot",
-            sender_name="Verity AI",
-            content=result["answer"]
-        )
-        ticket_created = True
-        
+
     return ChatResponse(
         answer=result["answer"],
-        ticket_created=ticket_created,
-        ticket_id=ticket_id,
-        sources_used=len(retrieved_docs),
-        confidence=result["confidence"]
+        ticket_created=result.get("ticket_created", False),
+        ticket_id=result.get("ticket_id"),
+        sources_used=result.get("sources_used", 0),
+        confidence=result.get("confidence", 1.0),
+        needs_escalation=result.get("needs_escalation", False),
     )
+
 
 @router.post("/chat/feedback")
 def chat_feedback(feedback_req: FeedbackRequest):
     if not feedback_req.helpful:
         ticket = TicketService.create_ticket(
-            customer_name="Unknown", 
+            customer_name="Unknown",
             customer_email=feedback_req.customer_email,
             subject="Negative feedback",
             category="general",
-            initial_message=feedback_req.message
+            initial_message=feedback_req.message,
         )
         return {"ticket_id": ticket["id"]}
     return {"message": "Thank you for feedback"}

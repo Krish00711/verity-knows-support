@@ -11,14 +11,14 @@ When issues are unresolvable or require human escalation, the platform intellige
 | **Frontend** | React, TypeScript, Tailwind | Modern, cinematic user interface |
 | **Backend** | FastAPI, Python | High-performance API orchestration |
 | **Database** | Supabase, PostgreSQL | Persistent data plane (tickets, logs) |
-| **Vector Engine** | Chroma DB, LangChain | Local, persisted semantic retrieval |
+| **Vector Engine** | Chroma DB, LangChain | Local, persisted hybrid semantic and lexical retrieval |
 | **LLM Provider**| Mistral AI | Intelligent contextual responses |
 
 ## Architecture
 Verity embraces a 3-tier structure enhanced by a unified AI intelligence plane:
 1. The **React SPA** dictates the visual flow of the chat application and analytical dashboard.
 2. The **FastAPI Backend** brokers connections between our structured data (`tickets`, `knowledge_articles`) via **Supabase**.
-3. **LangChain** builds an evaluation heuristic that pulls data chunks from a local runtime **Chroma** embedding store.
+3. **LangChain** indexes structure-aware chunks into the V2 Chroma collection. Chat retrieval combines Mistral semantic search with an in-memory BM25 index using rank-only reciprocal rank fusion, then re-ranks candidates with a reused CrossEncoder.
 
 ## Getting Started
 
@@ -65,6 +65,9 @@ Verity embraces a 3-tier structure enhanced by a unified AI intelligence plane:
 | `MISTRAL_API_KEY` | Backend | Mistral API platform key |
 | `FRONTEND_URL` | Config | Target for CORS allow-listing |
 | `CHROMA_PERSIST_DIR` | Config | Target store directory (`./chroma_store`) |
+| `CHROMA_COLLECTION` | Config | Active collection (`verity_knowledge_v2`); the legacy `verity_knowledge` collection remains available for rollback |
+| `RERANKER_MODEL` | Config | Sentence-Transformers CrossEncoder model used after RRF |
+| `RAG_CHUNK_SIZE` / `RAG_CHUNK_OVERLAP` | Config | Structure-aware chunk sizing (700 / 100 characters by default) |
 
 ## API Reference
 - `POST /api/chat`: Returns streamed AI conversational feedback.
@@ -74,6 +77,7 @@ Verity embraces a 3-tier structure enhanced by a unified AI intelligence plane:
 - `GET /api/knowledge`: Exposes array of platform SOP articles.
 - `POST /api/knowledge`: Ingests JSON/Text into vector store.
 - `DELETE /api/knowledge/{article_id}`: Drops vectors securely.
+- `PUT /api/knowledge/{article_id}`: Updates an article and replaces its indexed chunks.
 - `GET /api/analytics`: Accumulates and normalizes ticket volume statistics.
 
 ## Project Structure

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { createSupportTicket, lookupCustomerTickets } from "@/lib/support.functions";
 import { Logo } from "@/components/verity/logo";
@@ -27,6 +27,7 @@ type LocalMsg =
   | { kind: "ticket"; ticketId: string };
 
 function ChatPage() {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<LocalMsg[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -36,6 +37,16 @@ function ChatPage() {
   const [emailQuery, setEmailQuery] = useState("");
   const [pastTickets, setPastTickets] = useState<any[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Company context — set by /select-company
+  const companyId = sessionStorage.getItem("verity_company_id") || undefined;
+  const companyName = sessionStorage.getItem("verity_company_name") || "Support";
+
+  useEffect(() => {
+    if (!sessionStorage.getItem("verity_company_id")) {
+      navigate({ to: "/select-company" });
+    }
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -75,7 +86,8 @@ function ChatPage() {
       const res = await sendChatMessage({
         message: text,
         customer_name: customerName || "Test User",
-        customer_email: customerEmail || emailQuery || "test@example.com",
+        customer_email: customerEmail || emailQuery || undefined,
+        company_id: companyId,
         conversation_history: history,
       });
 
@@ -96,7 +108,12 @@ function ChatPage() {
         ];
       });
 
-      if (res.ticket_created && res.ticket_id) {
+      if (res.needs_escalation) {
+        setPendingTicket({
+          subject: text.length > 60 ? text.slice(0, 60) + '...' : text,
+          content: text
+        });
+      } else if (res.ticket_created && res.ticket_id) {
         setMessages((prev) => [
           ...prev,
           { kind: "ticket", ticketId: res.ticket_id! }
@@ -130,6 +147,13 @@ function ChatPage() {
       return;
     }
     let created: { id: string };
+    console.log("[chat] Calling createSupportTicket...", {
+      customer_name: !!customerName.trim(),
+      customer_email: !!customerEmail.trim(),
+      subjectLength: pendingTicket.subject.length,
+      contentLength: pendingTicket.content.length,
+    });
+    
     try {
       created = await createSupportTicket({
         data: {
@@ -140,7 +164,9 @@ function ChatPage() {
           category: 'technical',
         },
       });
-    } catch {
+      console.log("[chat] createSupportTicket successful!", created);
+    } catch (error) {
+      console.error("[chat] createSupportTicket failed:", error);
       toast.error("Failed to create ticket.");
       return;
     }
@@ -208,7 +234,7 @@ function ChatPage() {
           </div>
         </div>
         <div className="pt-6 mt-auto">
-          <PulseDot label="Powered by RAG + GPT-4o" />
+          <PulseDot label="Powered by Verity AI · Mistral · Knowledge-grounded support" />
         </div>
       </aside>
 

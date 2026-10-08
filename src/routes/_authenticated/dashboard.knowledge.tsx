@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { relativeTime } from "@/lib/format";
-import { getKnowledgeArticles, uploadKnowledge, deleteKnowledge } from "@/lib/api";
+import { getKnowledgeArticles, uploadKnowledgeFile, deleteKnowledge } from "@/lib/api";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard/knowledge")({
@@ -14,6 +14,7 @@ function KnowledgePage() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [type, setType] = useState("faq");
+  const [file, setFile] = useState<File | null>(null);
 
   const load = async () => {
     try {
@@ -28,17 +29,28 @@ function KnowledgePage() {
   const indexed = articles.filter((a) => a.status === "indexed").length;
   const processing = articles.filter((a) => a.status === "processing").length;
 
-  const upload = async () => {
-    if (!title.trim()) return toast.error("Please enter a title.");
-    try {
-      toast.success("Uploading & Indexing...");
-      await uploadKnowledge({ title, source_type: type, content: "" });
-      toast.success("Indexed successfully.");
-      setTitle(""); setUploadOpen(false); load();
-    } catch {
-      toast.error("Failed to upload.");
-    }
-  };
+const upload = async () => {
+  if (!file) return toast.error("Please select a file.");
+  if (!title.trim()) return toast.error("Please enter a title.");
+
+  try {
+    toast.success("Uploading & Indexing...");
+
+    await uploadKnowledgeFile({
+      file,
+      title: title.trim(),
+      source_type: type,
+    });
+
+    toast.success("Indexed successfully.");
+    setTitle("");
+    setFile(null);
+    setUploadOpen(false);
+    load();
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "Failed to upload.");
+  }
+};
 
   return (
     <div className="space-y-6">
@@ -114,10 +126,26 @@ function KnowledgePage() {
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 animate-fade-in">
           <div className="bg-[#1C1C27] border border-[#2A2A38] rounded-md p-6 w-full max-w-md m-4 animate-slide-up">
             <h3 className="font-display text-2xl mb-4">Add to Knowledge Base</h3>
-            <div className="border-2 border-dashed border-[#2A2A38] rounded-md py-8 text-center text-sm text-[#8A8A9A] mb-4">
-              Drop PDF, TXT, or MD files here
-              <p className="text-xs text-[#525260]">or click to browse</p>
-            </div>
+            <label className="border-2 border-dashed border-[#2A2A38] rounded-md py-8 text-center text-sm text-[#8A8A9A] mb-4 block cursor-pointer hover:border-[#E8B84B]">
+  {file ? (
+    <>
+      <div className="text-[#F0EFE9]">{file.name}</div>
+      <p className="text-xs text-[#525260] mt-1">File selected</p>
+    </>
+  ) : (
+    <>
+      Drop PDF, TXT, or MD files here
+      <p className="text-xs text-[#525260]">or click to browse</p>
+    </>
+  )}
+
+  <input
+    type="file"
+    accept=".pdf,.txt,.md"
+    className="hidden"
+    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+  />
+</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}

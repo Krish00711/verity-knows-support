@@ -92,25 +92,12 @@ function TeamTab() {
             </tr>
           </thead>
           <tbody>
-            {[
-              { n: "Priya S.", e: "priya@verity.ai", r: "Agent" },
-              { n: "Marcus H.", e: "marcus@verity.ai", r: "Agent" },
-              { n: "Sana K.", e: "sana@verity.ai", r: "Admin" },
-            ].map((m) => (
-              <tr key={m.e} className="border-t border-[#2A2A38]">
-                <td className="px-4 py-3">{m.n}</td>
-                <td className="px-4 py-3 text-[#8A8A9A]">{m.e}</td>
-                <td className="px-4 py-3">
-                  <span className="text-xs uppercase tracking-wider px-2 py-0.5 border border-[#2A2A38] rounded-sm text-[#E8B84B]">
-                    {m.r}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-xs space-x-3">
-                  <button className="text-[#8A8A9A] hover:text-[#E8B84B]">Change Role</button>
-                  <button className="text-[#8A8A9A] hover:text-[#EF4444]">Remove</button>
-                </td>
-              </tr>
-            ))}
+            {/* Fake data removed - no real team profiles fetched yet */}
+            <tr>
+              <td colSpan={4} className="px-4 py-8 text-center text-xs text-[#8A8A9A]">
+                No team data available.
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>

@@ -12,9 +12,17 @@ class Settings(BaseSettings):
     # App Config
     FRONTEND_URL: str = "http://localhost:5173"
     CHROMA_PERSIST_DIR: str = "./chroma_store"
+    CHROMA_COLLECTION: str = "verity_knowledge_v2"
     EMBEDDING_MODEL: str = "mistral-embed"
     LLM_MODEL: str = "open-mistral-nemo"
+    RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     MAX_RETRIEVAL_DOCS: int = 5
+    RAG_CHUNK_SIZE: int = 700
+    RAG_CHUNK_OVERLAP: int = 100
+    RAG_SEMANTIC_CANDIDATES: int = 12
+    RAG_BM25_CANDIDATES: int = 12
+    RAG_RERANK_CANDIDATES: int = 5
+    RRF_K: int = 60
     CONFIDENCE_THRESHOLD: float = 0.75
 
     class Config:

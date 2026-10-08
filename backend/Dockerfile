@@ -12,6 +12,12 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Install CPU-only PyTorch before CrossEncoder so pip never resolves CUDA wheels.
+RUN pip install --no-cache-dir \
+    --index-url https://download.pytorch.org/whl/cpu \
+    "torch==2.3.1"
+RUN pip install --no-cache-dir "sentence-transformers==3.0.1"
+
 # Copy application code
 COPY . .
 
