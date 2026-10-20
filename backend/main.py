@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from config import settings
-from api import chat, tickets, knowledge, analytics, companies
+from api import chat, tickets, knowledge, analytics, companies, aws
 
 
 @asynccontextmanager
@@ -50,6 +50,7 @@ app.include_router(tickets.router,   prefix="/api", tags=["Tickets"])
 app.include_router(knowledge.router, prefix="/api", tags=["Knowledge"])
 app.include_router(analytics.router, prefix="/api", tags=["Analytics"])
 app.include_router(companies.router, prefix="/api", tags=["Companies"])
+app.include_router(aws.router, prefix="/api", tags=["AWS"])
 
 
 @app.get("/")

@@ -9,6 +9,11 @@ class Settings(BaseSettings):
     # Mistral
     MISTRAL_API_KEY: str
 
+    # AWS S3
+    AWS_REGION: str = "eu-north-1"
+    AWS_S3_BUCKET: str = "verity-knowledge-base-wewinit07"
+    AWS_DEMO_TOKEN: str = ""
+
     # App Config
     FRONTEND_URL: str = "http://localhost:5173"
     CHROMA_PERSIST_DIR: str = "./chroma_store"
