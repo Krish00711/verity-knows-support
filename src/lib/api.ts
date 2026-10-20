@@ -196,7 +196,7 @@ export async function addMessage(
   const res = await fetch(`${BASE_URL}/api/tickets/${ticketId}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders },
-    body: JSON.stringify(data)
+    body: JSON.stringify({ ticket_id: ticketId, ...data })
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
