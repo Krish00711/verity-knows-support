@@ -13,8 +13,6 @@ export default defineConfig({
     }),
     viteReact(),
     tailwindcss(),
-    nitro({
-      preset: "node-server",
-    }),
+    nitro(),
   ],
 });
