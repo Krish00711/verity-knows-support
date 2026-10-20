@@ -26,6 +26,7 @@ def _get_agent_company(authorization: Optional[str]) -> Optional[str]:
 def get_analytics(
     company_id: Optional[str] = Query(None),
     authorization: Optional[str] = Header(None),
+    days: int = Query(default=30, ge=7, le=90),
 ):
     agent_company = _get_agent_company(authorization)
     effective_company = agent_company or company_id
@@ -59,7 +60,7 @@ def get_analytics(
 
     tickets_over_time = []
     base_date = datetime.now(timezone.utc).date()
-    for i in range(29, -1, -1):
+    for i in range(days - 1, -1, -1):
         target_date = base_date - timedelta(days=i)
         target_str = target_date.isoformat()
         day_str = target_date.strftime("%a")

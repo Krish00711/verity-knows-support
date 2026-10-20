@@ -44,3 +44,10 @@ backend/.venv/
 backend/chroma_store/
 node_modules/
 dist/
+
+# Local secrets and backup files
+.env
+.env.*
+!.env.example
+backend/.env
+backend/main.py.bak

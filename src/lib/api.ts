@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client"
+
 export interface Company {
   id: string
   name: string
@@ -53,7 +55,23 @@ export interface Analytics {
   tickets_over_time: { date: string; total: number; resolved: number }[]
 }
 
+export interface SourceItem {
+  title: string
+  source_type: string
+  excerpt: string
+}
+
 const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'
+
+export async function getAuthHeaders(): Promise<Record<string, string>> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data?.session?.access_token
+    return token ? { Authorization: `Bearer ${token}` } : {}
+  } catch {
+    return {}
+  }
+}
 
 // --- Chat ---
 export async function sendChatMessage(payload: {
@@ -72,6 +90,7 @@ export async function sendChatMessage(payload: {
   sources_used: number
   confidence: number
   needs_escalation: boolean
+  sources: SourceItem[]
 }> {
   const res = await fetch(`${BASE_URL}/api/chat`, {
     method: 'POST',
@@ -79,7 +98,11 @@ export async function sendChatMessage(payload: {
     body: JSON.stringify(payload)
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
-  return res.json()
+  const data = await res.json()
+  return {
+    ...data,
+    sources: data.sources ?? [], // defensive: backend may not yet include field
+  }
 }
 
 export async function sendFeedback(data: {
@@ -109,13 +132,17 @@ export async function getTickets(filters?: {
     if (filters.priority) params.append('priority', filters.priority)
   }
   const query = params.toString() ? `?${params.toString()}` : ''
-  const res = await fetch(`${BASE_URL}/api/tickets${query}`)
+  const res = await fetch(`${BASE_URL}/api/tickets${query}`, {
+    headers: await getAuthHeaders(),
+  })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }
 
 export async function getTicket(id: string): Promise<TicketWithMessages> {
-  const res = await fetch(`${BASE_URL}/api/tickets/${id}`)
+  const res = await fetch(`${BASE_URL}/api/tickets/${id}`, {
+    headers: await getAuthHeaders(),
+  })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }
@@ -129,9 +156,10 @@ export async function createTicket(data: {
   initial_message?: string
   company_id?: string
 }): Promise<Ticket> {
+  const authHeaders = await getAuthHeaders()
   const res = await fetch(`${BASE_URL}/api/tickets`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(data)
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
@@ -146,9 +174,10 @@ export async function updateTicket(
     assigned_to?: string
   }
 ): Promise<Ticket> {
+  const authHeaders = await getAuthHeaders()
   const res = await fetch(`${BASE_URL}/api/tickets/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(data)
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
@@ -163,9 +192,10 @@ export async function addMessage(
     content: string
   }
 ): Promise<Message> {
+  const authHeaders = await getAuthHeaders()
   const res = await fetch(`${BASE_URL}/api/tickets/${ticketId}/messages`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(data)
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
@@ -174,7 +204,9 @@ export async function addMessage(
 
 // --- Knowledge ---
 export async function getKnowledgeArticles(): Promise<KnowledgeArticle[]> {
-  const res = await fetch(`${BASE_URL}/api/knowledge`)
+  const res = await fetch(`${BASE_URL}/api/knowledge`, {
+    headers: await getAuthHeaders(),
+  })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }
@@ -184,14 +216,16 @@ export async function uploadKnowledge(data: {
   content: string
   source_type: string
 }): Promise<KnowledgeArticle> {
+  const authHeaders = await getAuthHeaders()
   const res = await fetch(`${BASE_URL}/api/knowledge/upload`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(data)
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }
+
 export async function uploadKnowledgeFile(data: {
   file: File
   title: string
@@ -202,8 +236,10 @@ export async function uploadKnowledgeFile(data: {
   formData.append("title", data.title)
   formData.append("source_type", data.source_type)
 
+  const authHeaders = await getAuthHeaders()
   const res = await fetch(`${BASE_URL}/api/knowledge/upload-file`, {
     method: "POST",
+    headers: authHeaders,
     body: formData,
   })
 
@@ -223,14 +259,20 @@ export async function uploadKnowledgeFile(data: {
 
 export async function deleteKnowledge(id: string): Promise<void> {
   const res = await fetch(`${BASE_URL}/api/knowledge/${id}`, {
-    method: 'DELETE'
+    method: 'DELETE',
+    headers: await getAuthHeaders(),
   })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
 }
 
 // --- Analytics ---
-export async function getAnalytics(): Promise<Analytics> {
-  const res = await fetch(`${BASE_URL}/api/analytics`)
+export async function getAnalytics(days?: number): Promise<Analytics> {
+  const url = days !== undefined
+    ? `${BASE_URL}/api/analytics?days=${days}`
+    : `${BASE_URL}/api/analytics`
+  const res = await fetch(url, {
+    headers: await getAuthHeaders(),
+  })
   if (!res.ok) throw new Error(`API error: ${res.statusText}`)
   return res.json()
 }

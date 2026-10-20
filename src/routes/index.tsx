@@ -15,12 +15,12 @@ function Landing() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#09090E] text-[#F0EFE9]">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Navbar */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
           scrolled
-            ? "bg-[#111118]/95 backdrop-blur border-b border-[#2A2A38]"
+            ? "bg-sidebar/95 backdrop-blur border-b border-border"
             : "bg-transparent"
         }`}
       >
@@ -29,13 +29,13 @@ function Landing() {
           <div className="flex items-center gap-3">
             <Link
               to="/login"
-              className="text-sm text-[#E8B84B] hover:text-[#F0C660] px-3 py-1.5 transition-colors"
+              className="text-sm text-warning hover:bg-[#F0C660] px-3 py-1.5 transition-colors"
             >
               Agent Login
             </Link>
             <Link
               to="/chat"
-              className="text-sm bg-[#E8B84B] hover:bg-[#F0C660] text-[#09090E] font-medium px-4 py-2 rounded-md transition-colors"
+              className="text-sm bg-warning hover:bg-[#F0C660] text-background font-medium px-4 py-2 rounded-md transition-colors"
             >
               Open Support Chat
             </Link>
@@ -49,9 +49,9 @@ function Landing() {
           <h1 className="font-display text-6xl md:text-7xl leading-[1.05] tracking-tight">
             Support that
             <br />
-            actually <span className="text-[#E8B84B] italic">knows</span>.
+            actually <span className="text-warning italic">knows</span>.
           </h1>
-          <p className="mt-8 text-lg text-[#8A8A9A] max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-8 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             AI-powered customer support grounded in your knowledge base.
             <br />
             Human escalation when it matters most.
@@ -59,13 +59,13 @@ function Landing() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/select-company"
-              className="bg-[#E8B84B] hover:bg-[#F0C660] text-[#09090E] font-medium px-5 py-2.5 rounded-md transition-colors"
+              className="bg-warning hover:bg-[#F0C660] text-background font-medium px-5 py-2.5 rounded-md transition-colors"
             >
               Start a Conversation →
             </Link>
             <a
               href="#how"
-              className="border border-[#2A2A38] hover:border-[#E8B84B] text-[#F0EFE9] px-5 py-2.5 rounded-md transition-colors"
+              className="border border-border hover:border-warning text-foreground px-5 py-2.5 rounded-md transition-colors"
             >
               See how it works
             </a>
@@ -78,9 +78,9 @@ function Landing() {
             ].map((s) => (
               <span
                 key={s}
-                className="inline-flex items-center gap-2 text-xs text-[#8A8A9A] px-3 py-1.5 rounded-full bg-[#111118] border border-[#2A2A38]"
+                className="inline-flex items-center gap-2 text-xs text-muted-foreground px-3 py-1.5 rounded-full bg-sidebar border border-border"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#E8B84B]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-warning/40" />
                 {s}
               </span>
             ))}
@@ -90,7 +90,7 @@ function Landing() {
 
       {/* Why Verity */}
       <section className="max-w-6xl mx-auto px-6 py-24">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#E8B84B] mb-10">
+        <p className="text-xs uppercase tracking-[0.2em] text-warning mb-10">
           Why Verity
         </p>
         <div className="grid md:grid-cols-3 gap-10">
@@ -111,10 +111,10 @@ function Landing() {
               d: "A full ticket dashboard with conversation history, status controls, and team analytics.",
             },
           ].map((f) => (
-            <div key={f.n} className="pt-6 border-t border-[#E8B84B]/40">
-              <div className="font-display text-4xl text-[#525260] mb-4">{f.n}</div>
+            <div key={f.n} className="pt-6 border-t border-warning/40">
+              <div className="font-display text-4xl text-muted mb-4">{f.n}</div>
               <h3 className="font-display text-2xl mb-3">{f.t}</h3>
-              <p className="text-[#8A8A9A] leading-relaxed">{f.d}</p>
+              <p className="text-muted-foreground leading-relaxed">{f.d}</p>
             </div>
           ))}
         </div>
@@ -134,26 +134,26 @@ function Landing() {
           ].map((step, i, arr) => (
             <li key={i} className="relative pl-16 pb-12 last:pb-0">
               {i < arr.length - 1 && (
-                <span className="absolute left-[22px] top-14 bottom-0 border-l border-dashed border-[#E8B84B]/40" />
+                <span className="absolute left-[22px] top-14 bottom-0 border-l border-dashed border-warning/40" />
               )}
-              <span className="absolute left-0 top-0 font-display text-4xl text-[#E8B84B] w-12 text-right">
+              <span className="absolute left-0 top-0 font-display text-4xl text-warning w-12 text-right">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="text-lg font-medium mb-1">{step.t}</h3>
-              <p className="text-[#8A8A9A]">{step.d}</p>
+              <p className="text-muted-foreground">{step.d}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#2A2A38] py-10 mt-16">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-[#525260]">
+      <footer className="border-t border-border py-10 mt-16">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted">
           <p>© 2026 Verity. Built for Quantumard Summer Internship.</p>
           <div className="flex gap-6">
-            <Link to="/chat" className="hover:text-[#E8B84B]">Chat</Link>
-            <Link to="/login" className="hover:text-[#E8B84B]">Login</Link>
-            <a href="#" className="hover:text-[#E8B84B]">GitHub</a>
+            <Link to="/chat" className="hover:text-warning">Chat</Link>
+            <Link to="/login" className="hover:text-warning">Login</Link>
+            <a href="#" className="hover:text-warning">GitHub</a>
           </div>
         </div>
       </footer>

@@ -103,6 +103,7 @@ function ChatPage() {
               sender_name: "Verity AI",
               content: res.answer,
               created_at: new Date().toISOString(),
+              sources: res.sources ?? [],
             },
           },
         ];
@@ -147,13 +148,6 @@ function ChatPage() {
       return;
     }
     let created: { id: string };
-    console.log("[chat] Calling createSupportTicket...", {
-      customer_name: !!customerName.trim(),
-      customer_email: !!customerEmail.trim(),
-      subjectLength: pendingTicket.subject.length,
-      contentLength: pendingTicket.content.length,
-    });
-    
     try {
       created = await createSupportTicket({
         data: {
@@ -164,7 +158,6 @@ function ChatPage() {
           category: 'technical',
         },
       });
-      console.log("[chat] createSupportTicket successful!", created);
     } catch (error) {
       console.error("[chat] createSupportTicket failed:", error);
       toast.error("Failed to create ticket.");
@@ -186,30 +179,30 @@ function ChatPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#09090E]">
+    <div className="min-h-screen flex bg-background">
       {/* Left panel */}
-      <aside className="hidden md:flex md:w-[30%] max-w-[360px] flex-col bg-[#111118] border-r border-[#2A2A38] p-6">
+      <aside className="hidden md:flex md:w-[30%] max-w-[360px] flex-col bg-sidebar border-r border-border p-6">
         <Logo />
-        <div className="mt-6 border-t border-[#2A2A38] pt-6">
-          <p className="text-xs uppercase tracking-wider text-[#525260] mb-2">This session</p>
-          <p className="text-sm text-[#8A8A9A]">
+        <div className="mt-6 border-t border-border pt-6">
+          <p className="text-xs uppercase tracking-wider text-muted mb-2">This session</p>
+          <p className="text-sm text-muted-foreground">
             {messages.length === 0
               ? "No messages yet."
               : `${messages.filter((m) => m.kind === "msg").length} messages exchanged.`}
           </p>
         </div>
-        <div className="mt-8 border-t border-[#2A2A38] pt-6 flex-1 min-h-0 flex flex-col">
-          <p className="text-xs uppercase tracking-wider text-[#525260] mb-3">Your tickets</p>
+        <div className="mt-8 border-t border-border pt-6 flex-1 min-h-0 flex flex-col">
+          <p className="text-xs uppercase tracking-wider text-muted mb-3">Your tickets</p>
           <div className="flex gap-2">
             <input
               value={emailQuery}
               onChange={(e) => setEmailQuery(e.target.value)}
               placeholder="your@email.com"
-              className="flex-1 bg-[#1C1C27] border border-[#2A2A38] rounded-md px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#E8B84B]"
+              className="flex-1 bg-surface border border-border rounded-md px-2.5 py-1.5 text-sm focus:outline-none focus:border-warning"
             />
             <button
               onClick={loadPast}
-              className="text-xs text-[#E8B84B] hover:text-[#F0C660]"
+              className="text-xs text-warning hover:bg-[#F0C660]"
             >
               Load
             </button>
@@ -219,17 +212,17 @@ function ChatPage() {
               <Link
                 key={t.id}
                 to="/track"
-                className="block bg-[#1C1C27] border border-[#2A2A38] hover:border-[#E8B84B] rounded-md p-3 transition-colors"
+                className="block bg-surface border border-border hover:border-warning rounded-md p-3 transition-colors"
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-xs text-[#E8B84B]">{shortId(t.id)}</span>
+                  <span className="font-mono text-xs text-warning">{shortId(t.id)}</span>
                   <StatusBadge status={t.status} />
                 </div>
-                <p className="text-sm text-[#F0EFE9] truncate">{t.subject}</p>
+                <p className="text-sm text-foreground truncate">{t.subject}</p>
               </Link>
             ))}
             {pastTickets.length === 0 && emailQuery && (
-              <p className="text-xs text-[#525260] italic">No tickets found.</p>
+              <p className="text-xs text-muted italic">No tickets found.</p>
             )}
           </div>
         </div>
@@ -240,7 +233,7 @@ function ChatPage() {
 
       {/* Right panel */}
       <main className="flex-1 flex flex-col min-w-0">
-        <div className="border-b border-[#2A2A38] px-6 py-4 flex items-center justify-between">
+        <div className="border-b border-border px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="font-display text-lg">Verity AI</span>
             <PulseDot label="Live" />
@@ -250,7 +243,7 @@ function ChatPage() {
               setMessages([]);
               setPendingTicket(null);
             }}
-            className="text-xs text-[#8A8A9A] hover:text-[#E8B84B]"
+            className="text-xs text-muted-foreground hover:text-warning"
           >
             New conversation
           </button>
@@ -267,7 +260,7 @@ function ChatPage() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="text-sm border border-[#2A2A38] hover:border-[#E8B84B] text-[#8A8A9A] hover:text-[#F0EFE9] rounded-full px-4 py-2 transition-colors"
+                    className="text-sm border border-border hover:border-warning text-muted-foreground hover:text-foreground rounded-full px-4 py-2 transition-colors"
                   >
                     {s}
                   </button>
@@ -287,7 +280,7 @@ function ChatPage() {
           )}
         </div>
 
-        <div className="border-t border-[#2A2A38] px-6 py-4">
+        <div className="border-t border-border px-6 py-4">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
@@ -300,18 +293,18 @@ function ChatPage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask anything about our product..."
-                className="flex-1 bg-[#1C1C27] border border-[#2A2A38] rounded-md px-4 py-3 text-[15px] focus:outline-none focus:border-[#E8B84B] transition-colors"
+                className="flex-1 bg-surface border border-border rounded-md px-4 py-3 text-[15px] focus:outline-none focus:border-warning transition-colors"
               />
               <button
                 type="submit"
                 disabled={pending || !input.trim()}
-                className="bg-[#E8B84B] hover:bg-[#F0C660] disabled:opacity-40 text-[#09090E] px-4 rounded-md transition-colors"
-                aria-label="Send"
+                className="bg-warning hover:bg-[#F0C660] disabled:opacity-40 text-background px-4 rounded-md transition-colors"
+                aria-label="Send message"
               >
                 <ArrowRight className="h-5 w-5" />
               </button>
             </form>
-            <p className="text-[11px] text-[#525260] mt-2">
+            <p className="text-[11px] text-muted mt-2">
               Verity uses your knowledge base to answer. Sensitive data is never stored in AI context.
             </p>
           </div>
@@ -321,9 +314,9 @@ function ChatPage() {
       {/* Ticket creation modal */}
       {pendingTicket && (
         <div className="fixed inset-0 bg-black/60 flex items-end md:items-center justify-center z-50 animate-fade-in">
-          <div className="bg-[#1C1C27] border border-[#2A2A38] rounded-md p-6 w-full md:max-w-md m-4 animate-slide-up">
+          <div className="bg-surface border border-border rounded-md p-6 w-full md:max-w-md m-4 animate-slide-up">
             <h3 className="font-display text-2xl mb-2">Create your ticket</h3>
-            <p className="text-sm text-[#8A8A9A] mb-5">
+            <p className="text-sm text-muted-foreground mb-5">
               We'll follow up at your email once an agent takes it.
             </p>
             <div className="space-y-3">
@@ -331,26 +324,26 @@ function ChatPage() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Full name"
-                className="w-full bg-[#111118] border border-[#2A2A38] rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#E8B84B]"
+                className="w-full bg-sidebar border border-border rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-warning"
               />
               <input
                 type="email"
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full bg-[#111118] border border-[#2A2A38] rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-[#E8B84B]"
+                className="w-full bg-sidebar border border-border rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-warning"
               />
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 onClick={() => setPendingTicket(null)}
-                className="text-sm text-[#8A8A9A] hover:text-[#F0EFE9] px-4 py-2"
+                className="text-sm text-muted-foreground hover:text-foreground px-4 py-2"
               >
                 Cancel
               </button>
               <button
                 onClick={createTicket}
-                className="text-sm bg-[#E8B84B] hover:bg-[#F0C660] text-[#09090E] font-medium px-4 py-2 rounded-md"
+                className="text-sm bg-warning hover:bg-[#F0C660] text-background font-medium px-4 py-2 rounded-md"
               >
                 Create ticket
               </button>

@@ -37,7 +37,7 @@ class SupportAgent:
                 "Use ONLY the knowledge base context below to answer the customer's question.\n"
                 "Rules:\n"
                 "- Answer directly and concisely.\n"
-                "- Cite sources using the title shown in the context, e.g. [Password Reset Guide].\n"
+                "- Cite sources using the title shown in the context, e.g. [viscova].\n"
                 "- NEVER invent facts, policies, prices, or procedures not in the context.\n"
                 "- If the context does not answer the question, reply EXACTLY:\n"
                 "  \"I don't have enough information to answer this directly. "
@@ -63,6 +63,16 @@ class SupportAgent:
                 messages.append(ChatMessage(role=msg["role"], content=msg["content"]))
         messages.append(ChatMessage(role="user", content=user_message))
 
+        # Build source items from retrieved docs (truncated to 200 chars).
+        source_items = [
+            {
+                "title": doc.get("title", "Unknown"),
+                "source_type": doc.get("source_type", "unknown"),
+                "excerpt": doc.get("content", "")[:200],
+            }
+            for doc in retrieved_docs
+        ]
+
         # Step 4: single LLM call — no tools needed (already retrieved).
         try:
             response = self.client.chat(model=self.model, messages=messages)
@@ -76,6 +86,7 @@ class SupportAgent:
                 "ticket_created": False,
                 "ticket_id": None,
                 "sources_used": 0,
+                "sources": [],
             }
 
         # Step 5: determine escalation from answer text.
@@ -86,6 +97,15 @@ class SupportAgent:
             "support team will",
             "agent will follow",
             "cannot help with",
+            "recorded this for a human",
+            "recorded this for an agent",
+            "recorded for a human",
+            "follow up with you",
+            "could you clarify",
+            "please clarify",
+            "not mentioned in",
+            "no information about",
+            "does not contain",
         ]
         answer_lower = answer.lower()
         needs_escalation = not has_context or any(
@@ -107,4 +127,5 @@ class SupportAgent:
             "ticket_created": False,
             "ticket_id": None,
             "sources_used": sources,
+            "sources": source_items,
         }

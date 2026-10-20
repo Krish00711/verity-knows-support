@@ -126,10 +126,10 @@ function RootComponent() {
         theme="dark"
         toastOptions={{
           style: {
-            background: "#1C1C27",
-            border: "1px solid #2A2A38",
-            borderLeft: "2px solid #E8B84B",
-            color: "#F0EFE9",
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+            borderLeft: "2px solid var(--warning)",
+            color: "var(--foreground)",
             borderRadius: "4px",
             fontFamily: "Inter, sans-serif",
           },

@@ -190,11 +190,12 @@ class RAGService:
         )
         articles = response.data or []
         expected_ids: set[str] = set()
+        active_chunk_ids: set[str] = set()
         total_chunks = 0
         for article in articles:
             article_id = str(article["id"])
             expected_ids.add(article_id)
-            total_chunks += self.index_article(
+            docs = self.split_article(
                 article_id=article_id,
                 title=article["title"],
                 content=article.get("content", ""),
@@ -203,6 +204,10 @@ class RAGService:
                 updated_at=article.get("updated_at"),
                 company_id=article.get("company_id"),
             )
+            for doc in docs:
+                active_chunk_ids.add(doc.metadata["chunk_id"])
+            self._replace_article_documents(article_id, docs)
+            total_chunks += len(docs)
 
         stored = self.chroma.get(include=["metadatas"])
         stale_ids = [
@@ -210,7 +215,9 @@ class RAGService:
             for chunk_id, metadata in zip(
                 stored.get("ids", []), stored.get("metadatas", [])
             )
-            if metadata and str(metadata.get("article_id")) not in expected_ids
+            if not metadata
+            or str(metadata.get("article_id")) not in expected_ids
+            or chunk_id not in active_chunk_ids
         ]
         if stale_ids:
             self.chroma.delete(ids=stale_ids)
@@ -232,7 +239,7 @@ class RAGService:
         except Exception:
             logger.exception("Semantic retrieval failed")
             return []
-        return [
+        candidates = [
             {
                 "content": doc.page_content,
                 **doc.metadata,
@@ -240,6 +247,12 @@ class RAGService:
             }
             for doc, score in results
         ]
+        if company_id:
+            candidates = [
+                c for c in candidates
+                if str(c.get("company_id", "")) == str(company_id)
+            ]
+        return candidates
 
     def _lexical_candidates(
         self, query: str, count: int, company_id: str | None = None
@@ -263,9 +276,11 @@ class RAGService:
             zip(documents, scores),
             key=lambda item: (-float(item[1]), item[0]["chunk_id"]),
         )
+        query_tokens = set(_tokens(query))
         return [
             {**doc, "bm25_score": float(score)}
             for doc, score in ranked[:count]
+            if any(t in _tokens(f"{doc['title']} {doc.get('section_headers', '')} {doc['content']}") for t in query_tokens)
         ]
 
     def _get_reranker(self) -> Any | None:
@@ -325,6 +340,11 @@ class RAGService:
             ranked.values(),
             key=lambda item: (-item["rrf_score"], item["chunk_id"]),
         )
+        if company_id:
+            merged = [
+                doc for doc in merged
+                if str(doc.get("company_id", "")) == str(company_id)
+            ]
         rerank_started = perf_counter()
         reranked = merged[: settings.RAG_RERANK_CANDIDATES]
         rerank_latency_ms = (perf_counter() - rerank_started) * 1000

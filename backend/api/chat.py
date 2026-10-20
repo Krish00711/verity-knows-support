@@ -29,6 +29,7 @@ def handle_chat(req: Request, chat_req: ChatRequest):
         sources_used=result.get("sources_used", 0),
         confidence=result.get("confidence", 1.0),
         needs_escalation=result.get("needs_escalation", False),
+        sources=result.get("sources", []),
     )
 
 

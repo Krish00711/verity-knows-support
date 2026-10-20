@@ -58,7 +58,7 @@ function LoginPage() {
 
   return (
     <div className="min-h-screen grid md:grid-cols-2">
-      <div className="bg-[#111118] p-12 flex flex-col justify-between border-r border-[#2A2A38]">
+      <div className="bg-sidebar p-12 flex flex-col justify-between border-r border-border">
         <Logo />
         <div className="max-w-md">
           <h1 className="font-display text-5xl leading-tight mb-8">
@@ -66,28 +66,28 @@ function LoginPage() {
             <br />
             command center.
           </h1>
-          <ul className="space-y-3 text-[#8A8A9A]">
+          <ul className="space-y-3 text-muted-foreground">
             {[
               "Full ticket queue with conversation history",
               "Real-time status updates from Verity AI",
               "Analytics across all support categories",
             ].map((s) => (
               <li key={s} className="flex items-start gap-3">
-                <span className="h-2 w-2 bg-[#E8B84B] mt-2 shrink-0" />
+                <span className="h-2 w-2 bg-warning mt-2 shrink-0" />
                 <span>{s}</span>
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-xs text-[#525260]">Verity — Support that actually knows.</p>
+        <p className="text-xs text-muted">Verity — Support that actually knows.</p>
       </div>
 
-      <div className="bg-[#09090E] p-12 flex items-center justify-center">
+      <div className="bg-background p-12 flex items-center justify-center">
         <div className="w-full max-w-sm">
           <h2 className="font-display text-3xl mb-8">Sign in to Verity</h2>
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label className="text-xs uppercase tracking-wider text-[#525260] block mb-2">
+              <label className="text-xs uppercase tracking-wider text-muted block mb-2">
                 Email
               </label>
               <input
@@ -95,11 +95,11 @@ function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full bg-[#111118] border border-[#2A2A38] rounded-md px-3 py-2.5 focus:outline-none focus:border-[#E8B84B]"
+                className="w-full bg-sidebar border border-border rounded-md px-3 py-2.5 focus:outline-none focus:border-warning"
               />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-[#525260] block mb-2">
+              <label className="text-xs uppercase tracking-wider text-muted block mb-2">
                 Password
               </label>
               <input
@@ -107,22 +107,22 @@ function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full bg-[#111118] border border-[#2A2A38] rounded-md px-3 py-2.5 focus:outline-none focus:border-[#E8B84B]"
+                className="w-full bg-sidebar border border-border rounded-md px-3 py-2.5 focus:outline-none focus:border-warning"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#E8B84B] hover:bg-[#F0C660] text-[#09090E] font-medium py-2.5 rounded-md disabled:opacity-60"
+              className="w-full bg-warning hover:bg-[#F0C660] text-background font-medium py-2.5 rounded-md disabled:opacity-60"
             >
               {loading ? "..." : "Sign in"}
             </button>
           </form>
-          <p className="text-xs text-[#525260] mt-6">
+          <p className="text-xs text-muted mt-6">
             Demo: agent@verity.ai / verity123 · admin@verity.ai / verity123
           </p>
-          <p className="text-xs text-[#525260] mt-2">
-            <Link to="/" className="hover:text-[#E8B84B]">← Back home</Link>
+          <p className="text-xs text-muted mt-2">
+            <Link to="/" className="hover:text-warning">← Back home</Link>
           </p>
         </div>
       </div>

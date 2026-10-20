@@ -1,10 +1,16 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 
 
 class ChatMessage(BaseModel):
     role: str        # 'user' | 'assistant'
     content: str
+
+
+class SourceItem(BaseModel):
+    title: str
+    source_type: str
+    excerpt: str
 
 
 class ChatRequest(BaseModel):
@@ -22,6 +28,7 @@ class ChatResponse(BaseModel):
     sources_used: int = 0
     confidence: float = 1.0
     needs_escalation: bool = False
+    sources: List[SourceItem] = []
 
 
 class FeedbackRequest(BaseModel):

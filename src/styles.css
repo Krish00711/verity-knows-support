@@ -5,10 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -39,6 +39,7 @@
   --color-chart-5: var(--chart-5);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
+  --color-sidebar: var(--sidebar);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-success: var(--success);
@@ -48,38 +49,39 @@
 }
 
 :root {
-  --radius: 4px;
-  --background: #09090E;
-  --surface: #111118;
-  --surface-elevated: #1C1C27;
-  --foreground: #F0EFE9;
-  --card: #111118;
-  --card-foreground: #F0EFE9;
-  --popover: #1C1C27;
-  --popover-foreground: #F0EFE9;
-  --primary: #E8B84B;
-  --primary-foreground: #09090E;
-  --secondary: #1C1C27;
-  --secondary-foreground: #F0EFE9;
-  --muted: #1C1C27;
-  --muted-foreground: #8A8A9A;
-  --text-secondary: #8A8A9A;
-  --text-muted: #525260;
-  --accent: #1C1C27;
-  --accent-foreground: #E8B84B;
+  --radius: 6px;
+  --background: #090D18;
+  --sidebar: #101626;
+  --surface: #151D30;
+  --surface-elevated: #1B243B;
+  --foreground: #F1F5F9;
+  --card: #151D30;
+  --card-foreground: #F1F5F9;
+  --popover: #151D30;
+  --popover-foreground: #F1F5F9;
+  --primary: #8B5CF6;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1B243B;
+  --secondary-foreground: #F1F5F9;
+  --muted: #151D30;
+  --muted-foreground: #94A3B8;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent: #22D3EE;
+  --accent-foreground: #090D18;
   --destructive: #EF4444;
-  --destructive-foreground: #F0EFE9;
-  --success: #3ECF8E;
+  --destructive-foreground: #F1F5F9;
+  --success: #10B981;
   --warning: #F59E0B;
-  --info: #60A5FA;
-  --border: #2A2A38;
-  --input: #2A2A38;
-  --ring: #E8B84B;
-  --chart-1: #E8B84B;
-  --chart-2: #60A5FA;
-  --chart-3: #3ECF8E;
-  --chart-4: #A78BFA;
-  --chart-5: #F59E0B;
+  --info: #38BDF8;
+  --border: #273249;
+  --input: #273249;
+  --ring: #8B5CF6;
+  --chart-1: #8B5CF6;
+  --chart-2: #22D3EE;
+  --chart-3: #10B981;
+  --chart-4: #F59E0B;
+  --chart-5: #EC4899;
 }
 
 @layer base {
@@ -91,9 +93,9 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    background-color: #09090E;
-    color: #F0EFE9;
-    background-image: radial-gradient(circle at 1px 1px, rgba(240,239,233,0.06) 1px, transparent 0);
+    background-color: #090D18;
+    color: #F1F5F9;
+    background-image: radial-gradient(circle at 1px 1px, rgba(148,163,184,0.05) 1px, transparent 0);
     background-size: 24px 24px;
   }
   h1, h2, h3, .font-display { font-family: var(--font-display); }
@@ -101,7 +103,7 @@
 }
 
 @utility dot-grid {
-  background-image: radial-gradient(circle at 1px 1px, rgba(240,239,233,0.06) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, rgba(148,163,184,0.05) 1px, transparent 0);
   background-size: 24px 24px;
 }
 
@@ -127,22 +129,22 @@
 }
 .typing-dot {
   display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-  background: #E8B84B; margin-right: 4px;
+  background: #8B5CF6; margin-right: 4px;
   animation: typing-bounce 1.2s ease-in-out infinite;
 }
 .typing-dot:nth-child(2) { animation-delay: 0.15s; }
 .typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
 /* Selection */
-::selection { background: #E8B84B; color: #09090E; }
+::selection { background: rgba(139, 92, 246, 0.35); color: #F1F5F9; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2A2A38; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #3A3A48; }
+::-webkit-scrollbar-thumb { background: #273249; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #374463; }
 
 @utility verity-hover-glow {
-  transition: box-shadow 150ms ease;
-  &:hover { box-shadow: 0 0 0 1px #E8B84B; }
-  }
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+  &:hover { box-shadow: 0 0 0 1px #8B5CF6; border-color: #8B5CF6; }
+}
